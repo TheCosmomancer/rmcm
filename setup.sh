@@ -1,13 +1,38 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
-if ! command -v python3 &>/dev/null; then
-        echo "Could not detect python. Please install python before proceeding." >&2
-        exit 1
+SOURCE_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+PREFIX=${RMCM_PREFIX:-/usr/local}
+BIN_DIR="$PREFIX/bin"
+
+if ! command -v cargo >/dev/null 2>&1; then
+    echo "Could not find cargo. Install the Rust toolchain and a C compiler." >&2
+    exit 1
 fi
 
-chmod +x rmcm.py
-sudo install -m 755 rmcm.py /usr/local/bin/rmcm
+PARENT="$BIN_DIR"
+while [ ! -e "$PARENT" ] && [ ! -L "$PARENT" ]; do
+    PARENT=$(dirname -- "$PARENT")
+done
+SUDO=()
+if [ "$(id -u)" -ne 0 ] && [ ! -w "$PARENT" ]; then
+    if ! command -v sudo >/dev/null 2>&1; then
+        echo "Installing to $PREFIX requires root. Re-run as root or set RMCM_PREFIX to a writable directory." >&2
+        exit 1
+    fi
+    SUDO=(sudo)
+fi
 
-echo "Moved rmcm.py to /usr/local/bin/rmcm
-You can now run it by typing: rmcm"
+# Build as the invoking user, even when the final copy requires sudo.
+STAGING_DIR=$(mktemp -d)
+trap 'rm -rf -- "$STAGING_DIR"' EXIT
+echo "Building rmcm..."
+cargo install --quiet --locked --path "$SOURCE_DIR" --root "$STAGING_DIR" --no-track
+"${SUDO[@]}" install -d -- "$BIN_DIR"
+"${SUDO[@]}" install -m 755 -- "$STAGING_DIR/bin/rmcm" "$BIN_DIR/rmcm"
+
+echo "Installed rmcm to $BIN_DIR/rmcm."
+
+if [ "$(command -v rmcm || true)" != "$BIN_DIR/rmcm" ]; then
+    echo "Note: use $BIN_DIR/rmcm directly or put $BIN_DIR first on your PATH."
+fi

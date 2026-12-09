@@ -28,7 +28,15 @@ only if necessary. To install under another prefix, run
 
 To try the command without installing it, run `cargo run --locked -- --help`.
 
-Nix users can add `inputs.rmcm.packages.${system}.default`
+Nix users can add rmcm as a flake input:
+```nix
+inputs = {
+  nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  rmcm.url = "github:thecosmomancer/rmcm";
+  # ...your other inputs
+};
+```
+after Passing `rmcm` through to your modules; you can add `inputs.rmcm.packages.${system}.default`
 to `environment.systemPackages` or Home Manager's `home.packages`; for a
 one-off invocation from a clone, use:
 

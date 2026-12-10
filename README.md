@@ -52,7 +52,7 @@ Run `rmcm --help` for the options supported by the installed command:
 usage: rmcm [-h] (INPUT | -i INPUT | -a [DIRECTORY]) [-l {python,c,css,rust}]
             [--python] [-c] [--css] [-r] [-o OUTPUT | -O] [-p]
 
-Remove comments from source files (Python is the default).
+Remove comments from source files.
 
 options:
   -h, --help            show this help message and exit
@@ -82,7 +82,7 @@ Select a target with either the first positional argument, `-i PATH` / `--input 
 
 When reading from files, language is inferred from the file extension. Explicitly set the source language with one of:
 
-- `--python` or `--lang python` for Python (the default). Removes Python
+- `--python` or `--lang python` for Python. Removes Python
   comments and module, class, and function docstrings.
 - `-c` or `--lang c` for standard C line (`//`) and block (`/* ... */`)
   comments.
